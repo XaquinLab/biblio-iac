@@ -1,0 +1,11 @@
+segredos/*
+!segredos/.gitkeep
+
+copias/*
+!copias/.gitkeep
+
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*~
