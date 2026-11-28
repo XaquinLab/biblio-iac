@@ -66,7 +66,47 @@ services:
 
   # COMPLETA (parte 5): servizo phpmyadmin
 
+  phpmyadmin:
+    image: phpmyadmin:5.2.2
+    profiles:
+      - ferramentas
+    environment:
+      PMA_HOST: bd
+    ports:
+      - "127.0.0.1:8081:80"
+    networks:
+      - front
+      - back
+    depends_on:
+      bd:
+        condition: service_healthy
+
   # COMPLETA (parte 5): servizo copia
+
+  copia:
+    image: mariadb:11.4
+    profiles:
+      - operacions
+    environment:
+      BD_HOST: bd
+      BD_NOME: ${BD_NOME}
+      BD_USUARIO: ${BD_USUARIO}
+    secrets:
+      - bd_password
+    volumes:
+      - ./copias:/copias
+    networks:
+      - back
+    depends_on:
+      bd:
+        condition: service_healthy
+    entrypoint:
+      - sh
+      - -c
+      - >-
+        mariadb-dump -h "$$BD_HOST" -u "$$BD_USUARIO" --password="$$(cat /run/secrets/bd_password)"
+        --no-tablespaces "$$BD_NOME" > /copias/$$BD_NOME-$$(date +%Y%m%d-%H%M%S).sql
+        && echo "Copia gardada en copias/" && ls -l /copias
 
 networks:
   front:
@@ -84,4 +124,3 @@ secrets:
     file: ./segredos/bd_password.txt
   bd_root_password:
     file: ./segredos/bd_root_password.txt
-
